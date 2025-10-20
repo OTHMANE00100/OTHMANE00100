@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Trainer - by ATMANE ZARKAOUI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f1f8e9 50%, #fff9c4 100%);
+            min-height: 100%;
+            color: #333;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #42a5f5, #1976d2);
+            color: white;
+            border: none;
+            padding: 25px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-btn:nth-child(1) { background: linear-gradient(135deg, #66bb6a, #4caf50); }
+        .level-btn:nth-child(2) { background: linear-gradient(135deg, #42a5f5, #2196f3); }
+        .level-btn:nth-child(3) { background: linear-gradient(135deg, #ff7043, #ff5722); }
+        .level-btn:nth-child(4) { background: linear-gradient(135deg, #ab47bc, #9c27b0); }
+        .level-btn:nth-child(5) { background: linear-gradient(135deg, #ffa726, #ff9800); }
+        .level-btn:nth-child(6) { background: linear-gradient(135deg, #ec407a, #e91e63); }
+        .level-btn:nth-child(7) { background: linear-gradient(135deg, #5c6bc0, #3f51b5); }
+
+        .level-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .level-btn:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .best-score {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .game-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .timer {
+            background: #ff5722;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255,87,34,0.3);
+        }
+
+        .progress {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            flex: 1;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            margin: 30px 0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .question {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .answer-input {
+            font-size: 1.5rem;
+            padding: 15px 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            width: 200px;
+            text-align: center;
+            margin: 0 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 10px rgba(33,150,243,0.3);
+        }
+
+        .verify-btn {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76,175,80,0.3);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .feedback.correct {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .hint {
+            background: #fff3e0;
+            color: #ef6c00;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .results-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4caf50;
+            margin: 20px 0;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #2196f3, #42a5f5);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33,150,243,0.3);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #757575, #9e9e9e);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .levels-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-header {
+                flex-direction: column;
+            }
+            
+            .progress {
+                margin: 10px 0;
+            }
+            
+            .question {
+                font-size: 1.5rem;
+            }
+            
+            .answer-input {
+                width: 150px;
+                margin: 10px 0;
+            }
+            
+            .verify-btn {
+                margin: 10px 0 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page d'accueil -->
+        <div id="home-screen">
+            <header class="header">
+                <h1 class="main-title">Math Trainer</h1>
+                <p class="subtitle">by ATMANE ZARKAOUI</p>
+            </header>
+
+            <div class="levels-grid">
+                <button class="level-btn" onclick="startLevel(1)">
+                    <div>Niveau 1 : Additions</div>
+                    <div class="best-score" id="best-score-1">Meilleur score: 0/10</div>
+                </button>
+                <button class="level-btn" onclick="startLevel(2)">
+                    <div>Niveau 2 : Soustractions</div>
+                    <div class="best-score" id="best-score-2">Meilleur score: 0/10</div>
+                </button>
+                <button class="level-btn" onclick="startLevel(3)">
+                    <div>Niveau 3 : Multiplications</div>
+                    <div class="best-score" id="best-score-3">Meilleur score: 0/10</div>
+                </button>
+                <button class="level-btn" onclick="startLevel(4)">
+                    <div>Niveau 4 : Les 4 opérations</div>
+                    <div class="best-score" id="best-score-4">Meilleur score: 0/10</div>
+                </button>
+                <button class="level-btn" onclick="startLevel(5)">
+                    <div>Niveau 5 : Parenthèses</div>
+                    <div class="best-score" id="best-score-5">Meilleur score: 0/10</div>
+                </button>
+                <button class="level-btn" onclick="startLevel(6)">
+                    <div>Niveau 6 : Puissances</div>
+                    <div class="best-score" id="best-score-6">Meilleur score: 0/10</div>
+                </button>
+                <button class="level-btn" onclick="startLevel(7)">
+                    <div>Niveau 7 : Challenges</div>
+                    <div class="best-score" id="best-score-7">Meilleur score: 0/10</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Écran de jeu -->
+        <div id="game-screen" class="game-screen">
+            <div class="game-header">
+                <h2 id="level-title">Niveau 1 : Additions</h2>
+                <div class="progress">
+                    <div class="progress-bar" id="time-progress"></div>
+                </div>
+                <div class="timer" id="timer">60s</div>
+            </div>
+
+            <div id="hint" class="hint" style="display: none;"></div>
+
+            <div class="question-card">
+                <div class="question" id="question">3 + 5 = ?</div>
+                <div>
+                    <input type="number" id="answer-input" class="answer-input" placeholder="?">
+                    <button class="verify-btn" onclick="checkAnswer()">Vérifier</button>
+                </div>
+                <div id="feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <p>Question <span id="question-number">1</span> / 10</p>
+                <p>Score: <span id="current-score">0</span> / 10</p>
+            </div>
+        </div>
+
+        <!-- Écran de résultats -->
+        <div id="results-screen" class="results-screen">
+            <div class="results-title">🎉 Félicitations !</div>
+            <div>Ton score :</div>
+            <div class="score-display" id="final-score">8 / 10</div>
+            <div id="best-score-display">Meilleur score : 8 / 10</div>
+            <div style="margin-top: 30px;">
+                <button class="action-btn" onclick="restartLevel()">Rejouer ce niveau</button>
+                <button class="action-btn secondary" onclick="goHome()">Retour à l'accueil</button>
+            </div>
+        </div>
+
+        <footer class="footer">
+            👨‍🏫 Créé par ATMANE ZARKAOUI – Math Trainer 2025
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentLevel = 1;
+        let currentQuestion = 1;
+        let score = 0;
+        let timeLeft = 60;
+        let timer;
+        let questions = [];
+        let currentAnswer = 0;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBestScores();
+            
+            // Permettre la validation avec Entrée
+            document.getElementById('answer-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        });
+
+        // Charger les meilleurs scores
+        function loadBestScores() {
+            for (let i = 1; i <= 7; i++) {
+                const bestScore = localStorage.getItem(`mathTrainer_level${i}`) || 0;
+                document.getElementById(`best-score-${i}`).textContent = `Meilleur score: ${bestScore}/10`;
+            }
+        }
+
+        // Démarrer un niveau
+        function startLevel(level) {
+            currentLevel = level;
+            currentQuestion = 1;
+            score = 0;
+            timeLeft = 60;
+            
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('results-screen').style.display = 'none';
+            
+            const levelTitles = [
+                '', 'Niveau 1 : Additions', 'Niveau 2 : Soustractions', 
+                'Niveau 3 : Multiplications', 'Niveau 4 : Les 4 opérations',
+                'Niveau 5 : Parenthèses', 'Niveau 6 : Puissances', 'Niveau 7 : Challenges'
+            ];
+            
+            document.getElementById('level-title').textContent = levelTitles[level];
+            
+            // Afficher les indices selon le niveau
+            showHint(level);
+            
+            generateQuestion();
+            startTimer();
+            updateDisplay();
+        }
+
+        // Afficher les indices
+        function showHint(level) {
+            const hints = {
+                3: "Rappel : (+ × + = +), (– × + = –), (– × – = +)",
+                6: "Rappel : 2² = 4, (–3)² = 9"
+            };
+            
+            const hintElement = document.getElementById('hint');
+            if (hints[level]) {
+                hintElement.textContent = hints[level];
+                hintElement.style.display = 'block';
+            } else {
+                hintElement.style.display = 'none';
+            }
+        }
+
+        // Générer une question selon le niveau
+        function generateQuestion() {
+            let question = '';
+            let answer = 0;
+            
+            switch(currentLevel) {
+                case 1: // Additions
+                    const a1 = Math.floor(Math.random() * 21) - 10; // -10 à 10
+                    const b1 = Math.floor(Math.random() * 21) - 10;
+                    question = `${a1} + ${b1 >= 0 ? b1 : `(${b1})`} = ?`;
+                    answer = a1 + b1;
+                    break;
+                    
+                case 2: // Soustractions
+                    const a2 = Math.floor(Math.random() * 21) - 10;
+                    const b2 = Math.floor(Math.random() * 21) - 10;
+                    question = `${a2} – ${b2 >= 0 ? b2 : `(${b2})`} = ?`;
+                    answer = a2 - b2;
+                    break;
+                    
+                case 3: // Multiplications
+                    const a3 = Math.floor(Math.random() * 11) - 5; // -5 à 5
+                    const b3 = Math.floor(Math.random() * 11) - 5;
+                    question = `${a3} × ${b3 >= 0 ? b3 : `(${b3})`} = ?`;
+                    answer = a3 * b3;
+                    break;
+                    
+                case 4: // Les 4 opérations
+                    const operations = ['+', '–', '×', '÷'];
+                    const a4 = Math.floor(Math.random() * 10) + 1;
+                    const b4 = Math.floor(Math.random() * 5) + 1;
+                    const c4 = Math.floor(Math.random() * 8) + 2;
+                    const op1 = operations[Math.floor(Math.random() * 4)];
+                    const op2 = operations[Math.floor(Math.random() * 4)];
+                    
+                    question = `${a4} ${op1} ${b4} ${op2} ${c4} = ?`;
+                    answer = evaluateExpression(`${a4} ${op1.replace('–', '-').replace('×', '*').replace('÷', '/')} ${b4} ${op2.replace('–', '-').replace('×', '*').replace('÷', '/')} ${c4}`);
+                    break;
+                    
+                case 5: // Parenthèses
+                    const a5 = Math.floor(Math.random() * 8) + 1;
+                    const b5 = Math.floor(Math.random() * 8) + 1;
+                    const c5 = Math.floor(Math.random() * 5) + 1;
+                    const ops = ['+', '–', '×'];
+                    const op5 = ops[Math.floor(Math.random() * 3)];
+                    
+                    question = `(${a5} ${op5} ${b5}) × ${c5} = ?`;
+                    const temp = op5 === '+' ? a5 + b5 : op5 === '–' ? a5 - b5 : a5 * b5;
+                    answer = temp * c5;
+                    break;
+                    
+                case 6: // Puissances
+                    const base = Math.floor(Math.random() * 5) + 2; // 2 à 6
+                    const exp = Math.floor(Math.random() * 3) + 2; // 2 à 4
+                    const add = Math.floor(Math.random() * 10) + 1;
+                    
+                    question = `${base}² + ${add} = ?`;
+                    answer = Math.pow(base, 2) + add;
+                    break;
+                    
+                case 7: // Challenges
+                    const challenges = [
+                        {
+                            text: "Le double de (–3) plus 5, divisé par 2.",
+                            answer: ((-3) * 2 + 5) / 2
+                        },
+                        {
+                            text: "La somme de 4² et de –6.",
+                            answer: 16 + (-6)
+                        },
+                        {
+                            text: "Le triple de (2 – 5) multiplié par (–2).",
+                            answer: (3 * (2 - 5)) * (-2)
+                        },
+                        {
+                            text: "La moitié de (8 + 4) moins 3.",
+                            answer: (8 + 4) / 2 - 3
+                        },
+                        {
+                            text: "Le carré de (–4) divisé par 8.",
+                            answer: Math.pow(-4, 2) / 8
+                        }
+                    ];
+                    
+                    const challenge = challenges[Math.floor(Math.random() * challenges.length)];
+                    question = challenge.text;
+                    answer = challenge.answer;
+                    break;
+            }
+            
+            currentAnswer = answer;
+            document.getElementById('question').textContent = question;
+            document.getElementById('answer-input').value = '';
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('answer-input').focus();
+        }
+
+        // Évaluer une expression mathématique
+        function evaluateExpression(expr) {
+            try {
+                return Math.round(eval(expr) * 100) / 100; // Arrondir à 2 décimales
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        // Vérifier la réponse
+        function checkAnswer() {
+            const userAnswer = parseFloat(document.getElementById('answer-input').value);
+            const feedback = document.getElementById('feedback');
+            
+            if (isNaN(userAnswer)) {
+                feedback.textContent = "Veuillez entrer un nombre valide.";
+                feedback.className = "feedback incorrect";
+                feedback.style.display = 'block';
+                return;
+            }
+            
+            if (Math.abs(userAnswer - currentAnswer) < 0.01) {
+                score++;
+                feedback.textContent = "✅ Bonne réponse !";
+                feedback.className = "feedback correct";
+            } else {
+                feedback.textContent = `❌ Mauvaise réponse. La bonne réponse était ${currentAnswer}`;
+                feedback.className = "feedback incorrect";
+            }
+            
+            feedback.style.display = 'block';
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion > 10) {
+                    endGame();
+                } else {
+                    generateQuestion();
+                    updateDisplay();
+                }
+            }, 2000);
+        }
+
+        // Démarrer le chronomètre
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = `${timeLeft}s`;
+                
+                // Mettre à jour la barre de progression
+                const progress = ((60 - timeLeft) / 60) * 100;
+                document.getElementById('time-progress').style.width = `${progress}%`;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Mettre à jour l'affichage
+        function updateDisplay() {
+            document.getElementById('question-number').textContent = currentQuestion;
+            document.getElementById('current-score').textContent = score;
+        }
+
+        // Terminer le jeu
+        function endGame() {
+            clearInterval(timer);
+            
+            // Sauvegarder le meilleur score
+            const currentBest = parseInt(localStorage.getItem(`mathTrainer_level${currentLevel}`)) || 0;
+            if (score > currentBest) {
+                localStorage.setItem(`mathTrainer_level${currentLevel}`, score);
+            }
+            
+            // Afficher les résultats
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'block';
+            document.getElementById('final-score').textContent = `${score} / 10`;
+            document.getElementById('best-score-display').textContent = `Meilleur score : ${Math.max(score, currentBest)} / 10`;
+            
+            loadBestScores(); // Mettre à jour l'affichage des meilleurs scores
+        }
+
+        // Rejouer le niveau
+        function restartLevel() {
+            startLevel(currentLevel);
+        }
+
+        // Retourner à l'accueil
+        function goHome() {
+            clearInterval(timer);
+            document.getElementById('home-screen').style.display = 'block';
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'none';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99122eddc3bce211',t:'MTc2MDg5NjkxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
